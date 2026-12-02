@@ -91,7 +91,7 @@ As duas tabelas de ovitrampas se ligam pela coluna `id_ovt` (ex.: `REC 1001`). A
 ## Estrutura do projeto
 
 ```
-projeto_certo/
+ETL-GEVACZ/
 ├── requirements.txt     # dependências
 └── src/
     ├── .env             # credenciais (NÃO versionar)
@@ -99,9 +99,11 @@ projeto_certo/
     ├── extract.py       # classe Extract   → lê CSV e a API Open-Meteo
     ├── transform.py     # classe Transform → bronze (Mongo) → silver (DataFrame)
     ├── load.py          # classe Load      → grava no Mongo e no Neon
-    ├── cadastro_2026.csv
-    └── monitoramento.csv
+    ├── cadastro_2026.csv    # NÃO versionado (LGPD) — colocar manualmente
+    └── monitoramento.csv    # NÃO versionado (LGPD) — colocar manualmente
 ```
+
+> **Dados não incluídos (LGPD):** os arquivos `cadastro_2026.csv` e `monitoramento.csv` contêm dados pessoais e **não estão no repositório** (estão no `.gitignore`). Antes de rodar o ETL, obtenha esses arquivos com o responsável pelo projeto e coloque-os na pasta `src/`. Sem eles, o pipeline falha na etapa de extração.
 
 ## Como rodar
 
@@ -131,7 +133,11 @@ DATABASE_URL=postgresql+psycopg://<usuario>:<senha>@<host>.neon.tech/<banco>?ssl
 - `MONGODB_uri` — string de conexão do MongoDB Atlas (camada bronze).
 - `DATABASE_URL` — string de conexão do Neon. Use o prefixo `postgresql+psycopg://` para o SQLAlchemy usar o driver `psycopg` (v3), que é o que o `COPY` em `load.py` espera.
 
-### 3. Executar
+### 3. Arquivos de dados
+
+Coloque `cadastro_2026.csv` e `monitoramento.csv` na pasta `src/`. Eles não vêm com o repositório por conterem dados pessoais (LGPD). Veja o aviso em [Estrutura do projeto](#estrutura-do-projeto).
+
+### 4. Executar
 
 Na raiz do projeto, para rodar o ETL **uma vez**:
 
