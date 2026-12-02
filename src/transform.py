@@ -34,11 +34,36 @@ class Transform():
             df[col] = pd.to_datetime(df[col], format="%Y-%m-%d", errors="coerce")
         return df
 
+    def transform_chuva(self, df):
+        # renomeia as colunas da API (inglês) para nomes do projeto
+        df = df.rename(columns={
+            "time": "data",
+            "precipitation_sum": "precipitacao_mm",
+            "rain_sum": "chuva_mm",
+            "precipitation_hours": "horas_precipitacao",
+        })
+        df = self.para_data(df, ["data"])
+        for col in ["precipitacao_mm", "chuva_mm", "horas_precipitacao", "latitude", "longitude"]:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+        df = self.para_texto(df, ["unidade_precipitacao"])
+        df["cidade"] = "RECIFE"
+
+        # dias sem data ou sem medição não servem para análise
+        df = df.dropna(subset=["data", "precipitacao_mm"])
+        df = df.drop_duplicates(subset=["data"]).sort_values("data")
+        return df
+
     @task(cache_policy=NO_CACHE)
     def transform_to_silver(self, tabela):
         df = self.ler_bronze(tabela)
 
-        # colunas que existem nas duas tabelas
+        # a chuva vem da API e tem colunas próprias (não segue o layout dos CSVs)
+        if tabela == "chuva":
+            df = self.transform_chuva(df)
+            print(f"dados de '{tabela}' transformados em silver!")
+            return df
+
+        # colunas que existem nas duas tabelas dos CSVs
         df = self.para_texto(df, ["arquivo", "aba", "bairro", "id_ovt", "agente_matricula"])
         df["bairro"] = df["bairro"].str.upper()
         df["id_ovt"] = df["id_ovt"].str.upper()

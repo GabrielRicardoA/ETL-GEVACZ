@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 .venv/
+monitoramento.csv
+cadastro_2026.csv

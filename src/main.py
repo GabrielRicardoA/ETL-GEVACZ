@@ -37,9 +37,11 @@ from src.extract import Extract
 from src.transform import Transform
 from src.load import Load
 
+# nome da tabela -> fonte: um arquivo CSV em src/ ou "api" (Open-Meteo)
 tabelas = {
     "cadastro": "cadastro_2026.csv",
     "monitoramento": "monitoramento.csv",
+    "chuva": "api",
 }
 
 
@@ -49,11 +51,14 @@ def etl_ovitrampas():
     transformador = Transform()
     carregamento = Load()
 
-    for nome, arquivo in tabelas.items():
+    for nome, fonte in tabelas.items():
         print(f"--- ETL: {nome} ---")
 
-        # Extract
-        dados_bronze = extrator.extract_csv(arquivo)
+        # Extract (CSV local ou API pública)
+        if fonte == "api":
+            dados_bronze = extrator.extract_api()
+        else:
+            dados_bronze = extrator.extract_csv(fonte)
 
         # Load bronze (Mongo)
         carregamento.load_mongo(dados_bronze, "OVITRAMPAS", nome)

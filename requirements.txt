@@ -5,3 +5,4 @@ sqlalchemy
 certifi
 psycopg[binary]
 prefect
+requests
